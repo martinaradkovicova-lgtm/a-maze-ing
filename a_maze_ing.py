@@ -35,6 +35,24 @@ def parse_coordinates(value: str) -> tuple[int, int]:
     return x, y
 
 
+def write_maze(
+    path: str,
+    grid: list[list[int]],
+    entry: tuple[int, int],
+    exit_: tuple[int, int],
+    solution: str,
+) -> None:
+    """Write the maze grid, coordinates, and solution path."""
+    with open(path, "w", encoding="utf-8", newline="\n") as output:
+        for row in grid:
+            output.write("".join(format(walls, "X") for walls in row) + "\n")
+
+        output.write("\n")
+        output.write(f"{entry[0]},{entry[1]}\n")
+        output.write(f"{exit_[0]},{exit_[1]}\n")
+        output.write(solution + "\n")
+
+
 def main() -> int:
     """Run the app and return an exit status."""
     if len(sys.argv) != 2:
@@ -118,6 +136,14 @@ def main() -> int:
         exit_=exit_,
     )
     generator.generate()
+
+    grid = generator.get_grid()
+    solution = generator.get_solution()
+    write_maze(config["OUTPUT_FILE"], grid, entry, exit_, solution)
+
+    for row in grid:
+        print("".join(format(walls, "X") for walls in row))
+
     return 0
 
 
